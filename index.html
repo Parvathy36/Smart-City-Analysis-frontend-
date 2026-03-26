@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Kerala Dashboard | Urban Intelligence Hub</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- HTML2PDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏙️</text></svg>">
+</head>
+
+<body class="dark-theme">
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="overlay">
+        <div class="glass-card login-card animate-fade-in">
+            <div class="login-header">
+                <span class="city-icon">🏙️</span>
+                <h1>SmartCity Login</h1>
+                <p>Welcome back, Administrator.</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn-primary">Authenticate</button>
+                <p id="login-error" class="error-msg hide">Invalid credentials. Please try again.</p>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Main Dashboard Container -->
+    <div id="dashboard-container" class="dashboard hide">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-nav">
+            <div class="sidebar-header">
+                <span class="logo-icon">🌴</span>
+                <span class="logo-text">KeralaNexus</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" data-section="overview"><span class="nav-icon">📊</span>
+                    Overview</a>
+                <a href="#" class="nav-item" data-section="traffic"><span class="nav-icon">🚗</span> Traffic Control</a>
+                <a href="#" class="nav-item" data-section="waste"><span class="nav-icon">♻️</span> Waste Mgmt</a>
+                <a href="#" class="nav-item" data-section="energy"><span class="nav-icon">⚡</span> Energy Grid</a>
+                <a href="#" class="nav-item" data-section="iot"><span class="nav-icon">🛰️</span> IoT Hub</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn-secondary"><span class="nav-icon">🚪</span> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header glass-card">
+                <div class="header-info">
+                    <h2>Kerala Urban Intelligence Hub</h2>
+                    <p id="current-time">March 23, 2026 | 12:56:16</p>
+                </div>
+                <div class="header-actions">
+                    <div class="city-selector-wrapper">
+                        <span class="selector-label">📍 View City:</span>
+                        <select id="city-selector" class="glass-select" onchange="switchCity(this.value)">
+                            <option value="All Kerala">All Kerala (State-wide)</option>
+                            <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                            <option value="Kollam">Kollam</option>
+                            <option value="Pathanamthitta">Pathanamthitta</option>
+                            <option value="Alappuzha">Alappuzha</option>
+                            <option value="Kottayam">Kottayam</option>
+                            <option value="Idukki">Idukki</option>
+                            <option value="Ernakulam">Ernakulam</option>
+                            <option value="Thrissur">Thrissur</option>
+                            <option value="Palakkad">Palakkad</option>
+                            <option value="Malappuram">Malappuram</option>
+                            <option value="Kozhikode">Kozhikode</option>
+                            <option value="Wayanad">Wayanad</option>
+                            <option value="Kannur">Kannur</option>
+                            <option value="Kasaragod">Kasaragod</option>
+                        </select>
+                    </div>
+                    <div id="urban-score-container" class="urban-score-card">
+                        <div class="score-circle">
+                            <span id="urban-score-value">92</span>
+                        </div>
+                        <div class="score-info">
+                            <span class="score-label">Urban Score</span>
+                            <span id="urban-score-status" class="score-status">Excellent</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Overview Grid -->
+            <div class="dashboard-overview-grid">
+                <!-- Daily Briefing Card -->
+                <section id="daily-briefing" class="glass-card briefing-card animate-fade-in" data-category="overview">
+                    <div class="briefing-header">
+                        <span class="briefing-icon">📢</span>
+                        <h3>Kerala State Daily Briefing</h3>
+                    </div>
+                    <p id="briefing-text" class="briefing-content">Kerala's urban centers are performing optimally
+                        today. Traffic in major hubs is flowing smoothly. No major incidents reported.</p>
+
+                    <div class="reports-section">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                            <h4 style="margin-bottom: 0;"><span class="card-icon">📈</span> Reports & Insights</h4>
+                            <button class="btn-action" onclick="generatePDFReport()" title="Download PDF Report"
+                                style="display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; font-size: 0.85rem; padding: 6px 12px;">
+                                <span>📄</span> Download Report
+                            </button>
+                        </div>
+                        <div id="district-summary" class="district-summary">
+                            Select a district from the city selector above to see summarized analytics.
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stats-grid">
+                <!-- Live Stats Cards -->
+                <div class="glass-card stat-card" id="traffic-stat" data-category="traffic">
+                    <div class="stat-header">
+                        <span class="card-icon">🚗</span>
+                        <h3>Traffic Count</h3>
+                    </div>
+                    <div class="stat-value"><span id="traffic-value">452</span> <small>v/m</small></div>
+                    <div id="congestion-indicator" class="stat-badge badge-neutral">Congestion: Low</div>
+                    <div class="stat-trend positive">↑ 4.2%</div>
+                </div>
+
+                <div class="glass-card stat-card" id="waste-stat" data-category="waste">
+                    <div class="stat-header">
+                        <span class="card-icon">♻️</span>
+                        <h3>Waste</h3>
+                    </div>
+                    <div class="stat-value"><span id="waste-value">45</span> <small>%</small></div>
+                    <div class="stat-trend negative">↓ 1.2%</div>
+                </div>
+
+                <div class="glass-card stat-card" id="energy-stat" data-category="energy">
+                    <div class="stat-header">
+                        <span class="card-icon">⚡</span>
+                        <h3>Energy</h3>
+                    </div>
+                    <div class="stat-value"><span id="energy-value">845</span> <small>MW/h</small></div>
+                    <div id="energy-period" class="stat-badge badge-neutral">Off-Peak</div>
+                </div>
+
+                <div class="glass-card stat-card" id="iot-stat" data-category="iot">
+                    <div class="stat-header">
+                        <span class="card-icon">🛰️</span>
+                        <h3>IoT Sensors</h3>
+                    </div>
+                    <div class="stat-value"><span id="iot-value">2,840</span></div>
+                    <div class="stat-trend neutral">ACTIVE</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <!-- Traffic Trend (Line Chart) -->
+                <div class="glass-card chart-container" data-category="traffic">
+                    <div class="chart-header">
+                        <h3 id="traffic-chart-title">Traffic Flow Trends</h3>
+                        <div class="timeframe-toggle" data-chart="traffic">
+                            <button class="tf-btn active" onclick="switchTimeframe('traffic', 'daily')">Day</button>
+                            <button class="tf-btn" onclick="switchTimeframe('traffic', 'weekly')">Weekly</button>
+                            <button class="tf-btn" onclick="switchTimeframe('traffic', 'monthly')">Monthly</button>
+                        </div>
+                    </div>
+                    <canvas id="trafficChart"></canvas>
+                </div>
+
+                <!-- Waste Distribution (Bar Chart) -->
+                <div class="glass-card chart-container" data-category="waste">
+                    <div class="chart-header">
+                        <h3 id="waste-chart-title">Waste Generation Trends</h3>
+                        <div class="timeframe-toggle" data-chart="waste">
+                            <button class="tf-btn active" onclick="switchTimeframe('waste', 'daily')">Day</button>
+                            <button class="tf-btn" onclick="switchTimeframe('waste', 'weekly')">Weekly</button>
+                            <button class="tf-btn" onclick="switchTimeframe('waste', 'monthly')">Monthly</button>
+                        </div>
+                    </div>
+                    <canvas id="wasteChart"></canvas>
+                </div>
+
+                <!-- Energy Usage (Pie Chart) -->
+                <div class="glass-card chart-container" data-category="energy">
+                    <div class="chart-header">
+                        <h3 id="energy-chart-title">Energy Usage by Sector (Day)</h3>
+                        <div class="timeframe-toggle" data-chart="energy">
+                            <button class="tf-btn active" onclick="switchTimeframe('energy', 'daily')">Day</button>
+                            <button class="tf-btn" onclick="switchTimeframe('energy', 'weekly')">Weekly</button>
+                            <button class="tf-btn" onclick="switchTimeframe('energy', 'monthly')">Monthly</button>
+                        </div>
+                    </div>
+                    <canvas id="energyChart"></canvas>
+                </div>
+
+                <!-- Digital Twin Panel -->
+                <div class="glass-card digital-twin-card" data-category="iot">
+                    <h3>Digital Twin: City Status</h3>
+                    <div class="twin-display">
+                        <div id="city-status-box" class="status-box status-good">
+                            <span id="city-status-text">GOOD</span>
+                        </div>
+                        <p id="city-status-desc" class="twin-desc">Overall urban operational efficiency is currently
+                            optimal based on real-time sensory data.</p>
+                    </div>
+                    <h3>Live Incident Feed</h3>
+                    <div id="alerts-container" class="alerts-list">
+                        <!-- Dynamic alerts will appear here -->
+                        <div class="alert-item info">System check completed: All nodes operational.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <section class="control-panel glass-card" data-category="overview">
+                <h3>System Simulation Controls</h3>
+                <div class="control-buttons">
+                    <div class="control-group">
+                        <h4>Traffic Management</h4>
+                        <button class="btn-action" onclick="simulateTraffic(50)">Increase (+50)</button>
+                        <button class="btn-action" onclick="simulateTraffic(-50)">Decrease (-50)</button>
+                    </div>
+                    <div class="control-group">
+                        <h4>Waste Management</h4>
+                        <button class="btn-action" onclick="simulateWaste(2)">Add Waste (+2T)</button>
+                        <button class="btn-action" onclick="simulateWaste(-2)">Clear Waste (-2T)</button>
+                        <button class="btn-action" onclick="scheduleCollection()">Schedule Collection</button>
+                    </div>
+                    <div class="control-group">
+                        <h4>Energy Grid</h4>
+                        <button class="btn-action" onclick="simulateEnergy(50)">Overload (+50MW)</button>
+                        <button class="btn-action" onclick="simulateEnergy(-50)">Peak Shave (-50MW)</button>
+                    </div>
+                    <div class="control-group full-width">
+                        <button class="btn-secondary" onclick="resetSimulations()">Reset All Simulations</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Departmental Insights (Dynamic) -->
+            <div id="dept-insights" class="insights-row hide">
+                <div class="glass-card insight-card prediction-card">
+                    <h3><span class="insight-icon">🔮</span> Future Outlook</h3>
+                    <div id="prediction-content">--</div>
+                </div>
+                <div class="glass-card insight-card suggestion-card">
+                    <h3><span class="insight-icon">💡</span> Strategic Suggestion</h3>
+                    <div id="suggestion-content">--</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Map Tooltip (used by JS hover logic) -->
+    <div id="map-tooltip" class="map-tooltip hide"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
